@@ -7,6 +7,7 @@
   <title>@yield('title') | Camalaniugan Public Market</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  @vite(['resources/js/app.js'])
   <style>
     :root{--portal-navy:#153653;--portal-green:#27845b;--portal-ink:#243447;--portal-muted:#667085}
     *{box-sizing:border-box}
@@ -28,6 +29,7 @@
     .auth-card .form-label{margin-bottom:.45rem;color:#30465a;font-size:.9rem;font-weight:650}
     .auth-card .form-control{min-height:46px;border-color:#e2e8f0;border-radius:6px;padding:.7rem .85rem}
     .auth-card .form-control:focus{border-color:#5ca481;box-shadow:0 0 0 .22rem rgba(25,135,84,.12)}
+    .auth-card input[type="password"]::-ms-reveal{display:none}
     .auth-input-icon{position:relative}
     .auth-password-toggle{position:absolute;top:50%;right:.65rem;z-index:3;transform:translateY(-50%);border:0;background:transparent;color:#607487}
     .auth-password-toggle:hover{color:var(--portal-navy)}
@@ -64,10 +66,10 @@
         <h2 id="auth-title">@yield('heading')</h2>
         <p class="auth-description">@yield('description')</p>
         @if(session('status'))
-          <div class="alert alert-success auth-alert" role="status">{{ session('status') }}</div>
+          <div class="alert alert-success auth-alert" role="status" data-swal-flash="info">{{ session('status') }}</div>
         @endif
         @if($errors->any())
-          <div class="alert alert-danger auth-alert" role="alert">
+          <div class="alert alert-danger auth-alert" role="alert" data-swal-validation>
             <ul class="mb-0 ps-3">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
           </div>
         @endif

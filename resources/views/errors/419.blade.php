@@ -1,0 +1,7 @@
+@extends('layouts.error')
+@section('title', 'Session expired')
+@section('error-code', '419')
+@section('error-heading', 'Your session has expired')
+@section('error-description', 'Refresh the page, then submit your request again.')
+@section('swal-title', 'Session expired')
+@section('swal-message', 'Refresh the page, then submit your request again.')

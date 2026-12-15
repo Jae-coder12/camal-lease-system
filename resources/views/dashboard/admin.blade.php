@@ -18,38 +18,57 @@
     'Expired Lease Contracts' => [route('leases.index', ['status' => 'expired'])],
     'Total Registrants' => [route('registrants.index')],
   ];
+  $statIcons = [
+    'Total Buildings' => 'bi-buildings',
+    'Total Market Stalls' => 'bi-grid-3x3-gap',
+    'Occupied Stalls' => 'bi-shop',
+    'Available Stalls' => 'bi-check2-square',
+    'Pending Applications' => 'bi-hourglass-split',
+    'Pending Transactions' => 'bi-cash-stack',
+    'Applications Under Review' => 'bi-search',
+    'Approved Applications' => 'bi-check-circle',
+    'Rejected Applications' => 'bi-x-circle',
+    'Completed Transactions' => 'bi-receipt',
+    'Active Lease Contracts' => 'bi-file-earmark-check',
+    'Expiring Lease Contracts' => 'bi-calendar2-week',
+    'Expired Lease Contracts' => 'bi-calendar2-x',
+    'Total Registrants' => 'bi-people',
+  ];
   $applicationTotal = array_sum($applicationCounts);
   $buildingTotal = $buildings->sum('stalls_count');
   $occupiedTotal = $buildings->sum('occupied_stalls_count');
   $availableTotal = $buildings->sum('available_stalls_count');
 @endphp
 <style>
-  .dash-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;margin-bottom:1.25rem}
-  .dash-heading h2{margin:0;color:#12324a;font-size:1.28rem;font-weight:750}
+  .dash-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;margin-bottom:1.35rem}
+  .dash-heading h2{margin:0;color:#173b57;font-size:1.3rem;font-weight:700;letter-spacing:-.02em}
   .dash-heading p{margin:.28rem 0 0;color:#64748b;font-size:.88rem}
   .dash-shortcuts{display:flex;flex-wrap:wrap;gap:.5rem}
-  .dash-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem;margin-bottom:1.25rem}
-  .dash-stat{display:flex;min-width:0;min-height:86px;align-items:center;padding:.85rem 1rem;border:1px solid #e2e8f0;border-radius:8px;background:#fff;color:inherit;text-decoration:none}
-  .dash-stat:hover{border-color:#9bbdac;background:#fbfdfb}
-  .dash-stat-value{color:#153653;font-size:1.4rem;font-weight:700;line-height:1.1}
-  .dash-stat-label{margin-top:.28rem;color:#64748b;font-size:.76rem;line-height:1.25}
-  .dash-panel{height:100%;border:1px solid #e2e8f0;border-radius:8px;background:#fff}
-  .dash-panel-head{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.9rem 1rem;border-bottom:1px solid #edf1f4}
-  .dash-panel-title{margin:0;color:#12324a;font-size:.91rem;font-weight:750}
+  .dash-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.9rem;margin-bottom:1.35rem}
+  .dash-stat{display:flex;min-width:0;min-height:94px;align-items:center;justify-content:space-between;gap:.8rem;padding:1rem 1.05rem;border:1px solid #e1e8e3;border-radius:9px;background:#fff;color:inherit;text-decoration:none;box-shadow:0 2px 10px rgba(23,59,87,.045);transition:border-color .15s,box-shadow .15s,transform .15s}
+  .dash-stat:hover{transform:translateY(-1px);border-color:#a9c5b5;box-shadow:0 5px 16px rgba(23,59,87,.08)}
+  .dash-stat-value{color:#173b57;font-size:1.42rem;font-weight:700;line-height:1.1}
+  .dash-stat-label{margin-top:.32rem;color:#647581;font-size:.76rem;line-height:1.25}
+  .dash-stat-icon{display:grid;flex:0 0 40px;place-items:center;width:40px;height:40px;border-radius:9px;background:#eaf4ee;color:#176b45;font-size:1.08rem}
+  .dash-panel{height:100%;overflow:hidden;border:1px solid #e1e8e3;border-radius:9px;background:#fff;box-shadow:0 2px 10px rgba(23,59,87,.045)}
+  .dash-panel-head{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.95rem 1.05rem;border-bottom:1px solid #edf1ef;background:#fff}
+  .dash-panel-title{margin:0;color:#173b57;font-size:.91rem;font-weight:700}
   .dash-panel-body{padding:1rem}
-  .dash-chart{position:relative;width:100%;height:250px}
+  .dash-chart{position:relative;width:100%;height:260px}
   .dash-empty{display:grid;min-height:150px;place-items:center;color:#718096;text-align:center}
   .dash-empty i{display:block;margin-bottom:.45rem;color:#9aabba;font-size:1.5rem}
   .dash-section{margin-top:1.1rem}
   .dash-table{margin:0;font-size:.84rem}
   .dash-table td,.dash-table th{padding:.68rem .8rem;vertical-align:middle}
-  .dash-activity{display:flex;gap:.7rem;padding:.75rem 1rem;border-bottom:1px solid #edf1f4}
+  .dash-activity{display:flex;gap:.7rem;padding:.8rem 1rem;border-bottom:1px solid #edf1f4}
   .dash-activity:last-child{border-bottom:0}
+  .dash-notification-title{padding:0;border:0;background:transparent;color:#263746;font-weight:650;text-align:left}
+  .dash-notification-title:hover{color:#176b45;text-decoration:underline}
   .dash-activity-dot{flex:0 0 8px;width:8px;height:8px;margin-top:.4rem;border-radius:50%;background:#198754}
   .dash-expiry-row{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.72rem 0;border-bottom:1px solid #edf1f4}
   .dash-expiry-row:last-child{border-bottom:0}
   @media(max-width:1100px){.dash-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
-  @media(max-width:700px){.dash-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.dash-stat{min-height:76px;padding:.7rem}.dash-stat-value{font-size:1.2rem}.dash-heading{align-items:flex-start;flex-direction:column}.dash-chart{height:220px}}
+  @media(max-width:700px){.dash-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}.dash-stat{min-height:80px;padding:.75rem}.dash-stat-value{font-size:1.2rem}.dash-stat-icon{flex-basis:34px;width:34px;height:34px}.dash-heading{align-items:flex-start;flex-direction:column}.dash-chart{height:220px}}
   @media(max-width:370px){.dash-stats{grid-template-columns:1fr}}
 </style>
 
@@ -66,6 +85,7 @@
     @php [$url] = $statMeta[$label] ?? ['#reports']; @endphp
     <a class="dash-stat" href="{{ $url }}">
       <span class="min-w-0"><span class="dash-stat-value d-block">{{ number_format($value) }}</span><span class="dash-stat-label d-block">{{ $label }}</span></span>
+      <span class="dash-stat-icon" aria-hidden="true"><i class="bi {{ $statIcons[$label] ?? 'bi-clipboard-data' }}"></i></span>
     </a>
   @endforeach
 </section>
@@ -176,7 +196,7 @@
       <div class="dash-panel-head"><h3 class="dash-panel-title">Notifications @if($unreadNotifications)<span class="badge rounded-pill text-bg-success ms-1">{{ $unreadNotifications }}</span>@endif</h3></div>
       <div>
         @forelse($notifications as $notification)
-          <div class="dash-activity"><span class="dash-activity-dot" style="{{ $notification->read_at?'background:#aab8c5':'' }}"></span><div class="min-w-0"><div class="fw-semibold small">{{ $notification->data['title'] ?? 'Market update' }}</div><div class="small text-muted">{{ $notification->data['message'] ?? '' }}</div><div class="small text-muted mt-1">{{ $notification->created_at->diffForHumans() }}</div></div></div>
+          <div class="dash-activity"><span class="dash-activity-dot" style="{{ $notification->read_at?'background:#aab8c5':'' }}"></span><div class="min-w-0"><button type="button" class="dash-notification-title small" data-swal-info data-swal-title="{{ $notification->data['title'] ?? 'Market update' }}" data-swal-text="{{ $notification->data['message'] ?? '' }}">{{ $notification->data['title'] ?? 'Market update' }}</button><div class="small text-muted">{{ $notification->data['message'] ?? '' }}</div><div class="small text-muted mt-1">{{ $notification->created_at->diffForHumans() }}</div></div></div>
         @empty<div class="dash-empty">No recent notifications.</div>@endforelse
       </div>
     </div>

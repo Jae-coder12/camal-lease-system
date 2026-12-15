@@ -2,26 +2,29 @@
 @section('title','Applicant Dashboard')
 @section('content')
 <style>
-  .user-welcome{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.15rem;padding:1.1rem 1.25rem;border:1px solid #e2e8f0;border-left:3px solid #27845b;border-radius:8px;background:#fff}
-  .user-welcome h2{margin:0;color:#12324a;font-size:1.2rem;font-weight:750}
+  .user-welcome{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.2rem;padding:1.2rem 1.3rem;border:1px solid #e1e8e3;border-left:3px solid #176b45;border-radius:9px;background:#fff;box-shadow:0 2px 10px rgba(23,59,87,.045)}
+  .user-welcome h2{margin:0;color:#173b57;font-size:1.22rem;font-weight:700;letter-spacing:-.015em}
   .user-welcome p{margin:.35rem 0 0;color:#64748b;font-size:.88rem}
-  .user-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem;margin-bottom:1.2rem}
-  .user-stat{display:flex;align-items:center;min-height:78px;padding:.8rem 1rem;border:1px solid #e2e8f0;border-radius:8px;background:#fff;color:inherit;text-decoration:none}
-  .user-stat:hover{border-color:#9bbdac;background:#fbfdfb}
-  .user-stat-value{display:block;color:#153653;font-size:1.35rem;font-weight:700;line-height:1.1}
+  .user-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.9rem;margin-bottom:1.3rem}
+  .user-stat{display:flex;align-items:center;justify-content:space-between;gap:.55rem;min-width:0;min-height:86px;padding:.85rem 1rem;border:1px solid #e1e8e3;border-radius:9px;background:#fff;color:inherit;text-decoration:none;box-shadow:0 2px 10px rgba(23,59,87,.045);transition:border-color .15s,box-shadow .15s}
+  .user-stat:hover{border-color:#a9c5b5;box-shadow:0 5px 16px rgba(23,59,87,.08)}
+  .user-stat-value{display:block;color:#173b57;font-size:1.35rem;font-weight:700;line-height:1.1}
   .user-stat-label{display:block;margin-top:.25rem;color:#64748b;font-size:.75rem;line-height:1.2}
-  .user-panel{height:100%;border:1px solid #e2e8f0;border-radius:8px;background:#fff}
-  .user-panel-head{display:flex;align-items:center;justify-content:space-between;gap:.7rem;padding:.9rem 1rem;border-bottom:1px solid #edf1f4}
-  .user-panel-head h3{margin:0;color:#12324a;font-size:.9rem;font-weight:750}
+  .user-stat-icon{display:grid;flex:0 0 36px;place-items:center;width:36px;height:36px;border-radius:8px;background:#eaf4ee;color:#176b45;font-size:1rem}
+  .user-panel{height:100%;overflow:hidden;border:1px solid #e1e8e3;border-radius:9px;background:#fff;box-shadow:0 2px 10px rgba(23,59,87,.045)}
+  .user-panel-head{display:flex;align-items:center;justify-content:space-between;gap:.7rem;padding:.95rem 1.05rem;border-bottom:1px solid #edf1ef}
+  .user-panel-head h3{margin:0;color:#173b57;font-size:.9rem;font-weight:700}
   .user-panel-body{padding:1rem}
   .user-table{margin:0;font-size:.83rem}
   .user-table td,.user-table th{padding:.68rem .8rem;vertical-align:middle}
   .user-notification{padding:.8rem 1rem;border-bottom:1px solid #edf1f4}
   .user-notification:last-child{border-bottom:0}
   .user-notification.unread{background:#f5faf7}
+  .user-notification-title{padding:0;border:0;background:transparent;color:#263746;font-weight:650;text-align:left}
+  .user-notification-title:hover{color:#176b45;text-decoration:underline}
   .user-empty{padding:1.5rem 1rem;color:#718096;text-align:center}
   .user-empty i{display:block;margin-bottom:.45rem;color:#9aabba;font-size:1.5rem}
-  .user-lease{padding:1rem;border:1px solid #e6ecf0;border-radius:11px;background:#fbfcfd}
+  .user-lease{padding:1rem;border:1px solid #e1e8e3;border-radius:8px;background:#f8faf9}
   .user-lease+.user-lease{margin-top:.7rem}
   .user-steps{display:flex;align-items:flex-start;gap:.35rem;margin-top:.8rem}
   .user-step{position:relative;flex:1;color:#788898;font-size:.67rem;text-align:center}
@@ -32,7 +35,7 @@
   .user-step.done:not(:last-child):after{background:#198754}
   .user-profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem 1rem;color:#53687b;font-size:.82rem}.user-profile-grid .col-span-2{grid-column:1/-1}
   @media(max-width:1000px){.user-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  @media(max-width:600px){.user-welcome{align-items:flex-start;flex-direction:column;padding:1rem}.user-stats{gap:.55rem}.user-stat{min-height:72px;padding:.7rem}.user-stat-value{font-size:1.18rem}.user-profile-grid{grid-template-columns:1fr}}
+  @media(max-width:600px){.user-welcome{align-items:flex-start;flex-direction:column;padding:1rem}.user-stats{gap:.6rem}.user-stat{min-height:76px;padding:.7rem}.user-stat-value{font-size:1.18rem}.user-stat-icon{flex-basis:32px;width:32px;height:32px}.user-profile-grid{grid-template-columns:1fr}}
   @media(max-width:350px){.user-stats{grid-template-columns:1fr}}
 </style>
 
@@ -46,14 +49,14 @@
 </div>
 
 <section class="user-stats" aria-label="Your market account summary">
-  <a class="user-stat" href="{{ route('my.applications') }}"><span><span class="user-stat-value">{{ $applicationCounts['total'] }}</span><span class="user-stat-label">My applications</span></span></a>
-  <a class="user-stat" href="{{ route('my.applications') }}"><span><span class="user-stat-value">{{ $applicationCounts['pending'] }}</span><span class="user-stat-label">Pending / under review</span></span></a>
-  <a class="user-stat" href="{{ route('my.applications') }}"><span><span class="user-stat-value">{{ $applicationCounts['approved'] }}</span><span class="user-stat-label">Approved applications</span></span></a>
-  <a class="user-stat" href="{{ route('my.applications') }}"><span><span class="user-stat-value">{{ $applicationCounts['rejected'] }}</span><span class="user-stat-label">Rejected applications</span></span></a>
-  <a class="user-stat" href="{{ route('my.leases') }}"><span><span class="user-stat-value">{{ $stalls->count() }}</span><span class="user-stat-label">Current stall assignments</span></span></a>
-  <a class="user-stat" href="{{ route('my.leases') }}"><span><span class="user-stat-value">{{ $stalls->count() }}</span><span class="user-stat-label">Active leases</span></span></a>
-  <a class="user-stat" href="{{ route('my.leases') }}"><span><span class="user-stat-value">{{ $paymentCounts['pending'] }}</span><span class="user-stat-label">Pending payments</span></span></a>
-  <a class="user-stat" href="{{ route('my.leases') }}"><span><span class="user-stat-value">{{ $paymentCounts['completed'] }}</span><span class="user-stat-label">Completed payments</span></span></a>
+  <a class="user-stat" href="{{ route('my.applications') }}"><span><span class="user-stat-value">{{ $applicationCounts['total'] }}</span><span class="user-stat-label">My applications</span></span><span class="user-stat-icon" aria-hidden="true"><i class="bi bi-inbox"></i></span></a>
+  <a class="user-stat" href="{{ route('my.applications') }}"><span><span class="user-stat-value">{{ $applicationCounts['pending'] }}</span><span class="user-stat-label">Pending / under review</span></span><span class="user-stat-icon" aria-hidden="true"><i class="bi bi-hourglass-split"></i></span></a>
+  <a class="user-stat" href="{{ route('my.applications') }}"><span><span class="user-stat-value">{{ $applicationCounts['approved'] }}</span><span class="user-stat-label">Approved applications</span></span><span class="user-stat-icon" aria-hidden="true"><i class="bi bi-check-circle"></i></span></a>
+  <a class="user-stat" href="{{ route('my.applications') }}"><span><span class="user-stat-value">{{ $applicationCounts['rejected'] }}</span><span class="user-stat-label">Rejected applications</span></span><span class="user-stat-icon" aria-hidden="true"><i class="bi bi-x-circle"></i></span></a>
+  <a class="user-stat" href="{{ route('my.leases') }}"><span><span class="user-stat-value">{{ $stalls->count() }}</span><span class="user-stat-label">Current stall assignments</span></span><span class="user-stat-icon" aria-hidden="true"><i class="bi bi-shop"></i></span></a>
+  <a class="user-stat" href="{{ route('my.leases') }}"><span><span class="user-stat-value">{{ $stalls->count() }}</span><span class="user-stat-label">Active leases</span></span><span class="user-stat-icon" aria-hidden="true"><i class="bi bi-file-earmark-check"></i></span></a>
+  <a class="user-stat" href="{{ route('my.leases') }}"><span><span class="user-stat-value">{{ $paymentCounts['pending'] }}</span><span class="user-stat-label">Pending payments</span></span><span class="user-stat-icon" aria-hidden="true"><i class="bi bi-cash-stack"></i></span></a>
+  <a class="user-stat" href="{{ route('my.leases') }}"><span><span class="user-stat-value">{{ $paymentCounts['completed'] }}</span><span class="user-stat-label">Completed payments</span></span><span class="user-stat-icon" aria-hidden="true"><i class="bi bi-receipt"></i></span></a>
 </section>
 
 <section class="row g-3">
@@ -127,7 +130,7 @@
       <div class="user-panel-head"><h3>Notifications</h3>@if($unreadNotifications)<span class="badge rounded-pill text-bg-success">{{ $unreadNotifications }} new</span>@endif</div>
       <div>
         @forelse($notifications as $notification)
-          <div class="user-notification {{ $notification->read_at?'':'unread' }}"><div class="fw-semibold small">{{ $notification->data['title'] ?? 'Market update' }}</div><div class="small text-muted">{{ $notification->data['message'] ?? '' }}</div><div class="small text-muted mt-1">{{ $notification->created_at->diffForHumans() }}</div></div>
+          <div class="user-notification {{ $notification->read_at?'':'unread' }}"><button type="button" class="user-notification-title small" data-swal-info data-swal-title="{{ $notification->data['title'] ?? 'Market update' }}" data-swal-text="{{ $notification->data['message'] ?? '' }}">{{ $notification->data['title'] ?? 'Market update' }}</button><div class="small text-muted">{{ $notification->data['message'] ?? '' }}</div><div class="small text-muted mt-1">{{ $notification->created_at->diffForHumans() }}</div></div>
         @empty<div class="user-empty"><i class="bi bi-bell"></i>No notifications yet.</div>@endforelse
       </div>
     </div>

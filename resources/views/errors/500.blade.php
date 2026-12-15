@@ -1,0 +1,7 @@
+@extends('layouts.error')
+@section('title', 'Request could not be completed')
+@section('error-code', '500')
+@section('error-heading', 'Something went wrong')
+@section('error-description', 'We could not complete this request. Please try again later or contact the Market Office if the issue continues.')
+@section('swal-title', 'Request could not be completed')
+@section('swal-message', 'We could not complete this request. Please try again later or contact the Market Office if the issue continues.')

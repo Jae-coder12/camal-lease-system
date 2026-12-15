@@ -1,0 +1,7 @@
+@extends('layouts.error')
+@section('title', 'Access denied')
+@section('error-code', '403')
+@section('error-heading', 'You are not authorized')
+@section('error-description', 'Your account does not have permission to complete this request.')
+@section('swal-title', 'Access denied')
+@section('swal-message', 'Your account does not have permission to complete this request.')

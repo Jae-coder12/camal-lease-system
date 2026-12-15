@@ -1,0 +1,7 @@
+@extends('layouts.error')
+@section('title', 'Too many requests')
+@section('error-code', '429')
+@section('error-heading', 'Please wait before trying again')
+@section('error-description', 'The system received too many requests in a short time. Wait a moment, then try again.')
+@section('swal-title', 'Please wait')
+@section('swal-message', 'The system received too many requests in a short time. Wait a moment, then try again.')

@@ -7,6 +7,7 @@
   <meta name="theme-color" content="#173b57">
   <title>Applicant Registration | Camalaniugan Public Market</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  @vite(['resources/js/app.js'])
   <style>
     :root {
       --municipal-green: #176B45;

@@ -1,0 +1,7 @@
+@extends('layouts.error')
+@section('title', 'Page not found')
+@section('error-code', '404')
+@section('error-heading', 'We could not find that page')
+@section('error-description', 'The link may be outdated, or the requested record is no longer available.')
+@section('swal-title', 'Page not found')
+@section('swal-message', 'The link may be outdated, or the requested record is no longer available.')

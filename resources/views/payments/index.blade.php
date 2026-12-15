@@ -2,9 +2,10 @@
 @section('title','Rental Payments')
 @section('content')
 <div class="card shadow-sm mb-4">
-    <div class="card-header bg-white fw-semibold">Record a payment</div>
+    <div class="card-header bg-white fw-semibold">Record a walk-in payment</div>
     <div class="card-body">
-        <form method="POST" action="{{ route('payments.store') }}" class="row g-3" onsubmit="return confirm('Record this payment and generate its receipt?')">@csrf
+        <p class="small text-secondary mb-3">Use this form to record a payment already received in person at the Market Office. The system does not accept online payments.</p>
+        <form method="POST" action="{{ route('payments.store') }}" class="row g-3" data-swal-confirm="Record this walk-in payment?" data-swal-text="Save the in-person payment record and prepare its receipt." data-swal-confirm-button="Record payment" data-swal-danger="false">@csrf
             <div class="col-lg-5"><label class="form-label">Active lease</label><select name="lease_id" class="form-select" required>
                     <option value="">Select lease</option>@foreach($leases as $lease)<option value="{{ $lease->id }}" @selected(old('lease_id')==$lease->id)>{{ $lease->contract_number }} · {{ $lease->registrant->name }} · {{ $lease->stall->building?->code }}-{{ $lease->stall->stall_number }}</option>@endforeach
                 </select></div>
@@ -15,7 +16,7 @@
                     <option value="">Select</option>@foreach(['cash'=>'Cash','bank_transfer'=>'Bank transfer','check'=>'Check','other'=>'Other'] as $value=>$label)<option value="{{ $value }}">{{ $label }}</option>@endforeach
                 </select></div>
             <div class="col-md-6 col-lg-6"><label class="form-label">Remarks</label><input name="remarks" class="form-control" maxlength="1000"></div>
-            <div class="col-12"><button class="btn btn-primary">Record payment &amp; create receipt</button></div>
+            <div class="col-12"><button class="btn btn-primary">Record walk-in payment &amp; create receipt</button></div>
         </form>
     </div>
 </div>
@@ -60,8 +61,8 @@
                     <td>{{ $payment->recorder->name }}</td>
                     <td class="text-nowrap">
                         @if($payment->status==='pending')
-                            <form method="POST" action="{{ route('payments.review',$payment) }}" class="d-inline" onsubmit="return confirm('Approve this payment and mark it as paid?')">@csrf<input type="hidden" name="decision" value="approve"><button class="btn btn-sm btn-success">Approve</button></form>
-                            <form method="POST" action="{{ route('payments.review',$payment) }}" class="d-flex gap-1 mt-1" onsubmit="return confirm('Reject this payment? The reason will be shared with the applicant.')">@csrf<input type="hidden" name="decision" value="reject"><input name="remarks" class="form-control form-control-sm" placeholder="Rejection reason" aria-label="Rejection reason" required><button class="btn btn-sm btn-outline-danger">Reject</button></form>
+                            <form method="POST" action="{{ route('payments.review',$payment) }}" class="d-inline" data-swal-confirm="Approve this payment?" data-swal-text="The payment will be marked as paid and the applicant will be notified." data-swal-confirm-button="Approve payment" data-swal-danger="false">@csrf<input type="hidden" name="decision" value="approve"><button class="btn btn-sm btn-success">Approve</button></form>
+                            <form method="POST" action="{{ route('payments.review',$payment) }}" class="d-flex gap-1 mt-1" data-swal-confirm="Reject this payment?" data-swal-text="The reason will be shared with the applicant." data-swal-confirm-button="Reject payment">@csrf<input type="hidden" name="decision" value="reject"><input name="remarks" class="form-control form-control-sm" placeholder="Rejection reason" aria-label="Rejection reason" required><button class="btn btn-sm btn-outline-danger">Reject</button></form>
                         @elseif($payment->status==='paid')
                             <a href="{{ route('payments.receipt',$payment) }}" class="btn btn-sm btn-outline-primary">Receipt</a>
                         @else<span class="small text-muted">No receipt</span>@endif

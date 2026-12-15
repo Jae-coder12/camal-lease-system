@@ -1,0 +1,7 @@
+@extends('layouts.error')
+@section('title', 'Service temporarily unavailable')
+@section('error-code', '503')
+@section('error-heading', 'The service is temporarily unavailable')
+@section('error-description', 'Please try again in a few minutes.')
+@section('swal-title', 'Service temporarily unavailable')
+@section('swal-message', 'Please try again in a few minutes.')

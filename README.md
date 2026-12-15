@@ -56,6 +56,8 @@ Open `http://127.0.0.1:8000`. For frontend development, run `npm run dev` in a s
 ## Market operation
 
 - Visitors can inspect administrator-entered building and stall records, current availability, and recorded rental rates without an account.
+- Administrators can import buildings and stalls from CSV, XLS, or XLSX in their respective management pages. Download the matching template, upload a file for row-by-row preview, correct any reported errors, then confirm the all-or-nothing import. Files are limited to 5 MB and 5,000 worksheet rows after the header; XLSX workbooks use the first worksheet and are limited to 30 MB expanded.
+- Building imports use unique building `code` values. Stall imports match an existing `building_code`, require globally unique `stall_number` values, and accept only `available` or `inactive` status. Imports never assign an owner or create leases; successful batches are recorded in the activity log. Invalid rows block the whole batch and can be downloaded as a CSV error report.
 - Applicants register with a username/email and must be 18 or older. They apply with their generated control number, business purpose, and optional PDF/JPG/PNG supporting document (up to 5 MB).
 - Administrators sign in at `/admin/login`; applicant accounts cannot use this endpoint. The dedicated `/admin/dashboard` and transaction screens are protected by the administrator role.
 - Administrator and applicant dashboards use live, role-scoped records; administrators can review the audit history at `/admin/activity-logs`.

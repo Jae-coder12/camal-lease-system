@@ -1,0 +1,102 @@
+@import 'sweetalert2/dist/sweetalert2.min.css';
+
+.swal2-container {
+    z-index: 2000 !important;
+}
+
+.swal2-popup.camal-swal-popup {
+    width: min(32rem, calc(100vw - 2rem));
+    padding: 1.65rem 1.75rem 1.5rem;
+    border: 1px solid #e1e8e3;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 18px 55px rgba(17, 42, 61, .2);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.swal2-title.camal-swal-title {
+    margin: .75rem 0 .4rem;
+    color: #173b57;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.swal2-html-container.camal-swal-text {
+    margin: .5rem 0 0;
+    color: #526371;
+    font-size: .94rem;
+    line-height: 1.6;
+    white-space: pre-line;
+}
+
+.camal-swal-popup .swal2-actions {
+    gap: .6rem;
+    margin-top: 1.4rem;
+}
+
+.camal-swal-popup .swal2-styled.camal-swal-confirm,
+.camal-swal-popup .swal2-styled.camal-swal-cancel {
+    min-height: 40px;
+    margin: 0;
+    padding: .6rem 1.05rem;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font-size: .9rem;
+    font-weight: 650;
+    box-shadow: none;
+}
+
+.camal-swal-popup .swal2-styled.camal-swal-confirm {
+    background: #176b45;
+    color: #fff;
+}
+
+.camal-swal-popup .swal2-styled.camal-swal-danger {
+    background: #b54747;
+}
+
+.camal-swal-popup .swal2-styled.camal-swal-cancel {
+    background: #edf2f4;
+    color: #173b57;
+}
+
+.camal-swal-popup .swal2-styled.camal-swal-confirm:hover {
+    background: #125737;
+}
+
+.camal-swal-popup .swal2-styled.camal-swal-danger:hover {
+    background: #963b3b;
+}
+
+.camal-swal-popup .swal2-styled.camal-swal-cancel:hover {
+    background: #dfe7ea;
+}
+
+.camal-swal-popup .swal2-styled:focus {
+    box-shadow: 0 0 0 3px rgba(23, 107, 69, .2);
+}
+
+.camal-swal-popup .swal2-icon {
+    margin-top: .2rem;
+}
+
+@media (max-width: 480px) {
+    .swal2-popup.camal-swal-popup {
+        padding: 1.35rem 1.1rem 1.15rem;
+    }
+
+    .swal2-title.camal-swal-title {
+        font-size: 1.12rem;
+    }
+
+    .camal-swal-popup .swal2-styled.camal-swal-confirm,
+    .camal-swal-popup .swal2-styled.camal-swal-cancel {
+        padding-inline: .8rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .swal2-popup.camal-swal-popup {
+        animation-duration: .01ms !important;
+    }
+}

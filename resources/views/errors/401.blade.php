@@ -1,0 +1,7 @@
+@extends('layouts.error')
+@section('title', 'Sign-in required')
+@section('error-code', '401')
+@section('error-heading', 'Please sign in')
+@section('error-description', 'Your session may have expired. Sign in to continue to the requested page.')
+@section('swal-title', 'Sign-in required')
+@section('swal-message', 'Your session may have expired. Sign in to continue to the requested page.')

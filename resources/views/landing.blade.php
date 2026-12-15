@@ -552,6 +552,51 @@
       outline-offset: 3px
     }
 
+    .modal-content {
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      box-shadow: 0 18px 55px rgb(17 42 61 / 20%)
+    }
+
+    .modal-header {
+      padding: 1rem 1.25rem;
+      border-bottom-color: var(--border);
+      background: #f8faf9
+    }
+
+    .modal-title {
+      color: var(--navy);
+      font-size: 1.05rem;
+      font-weight: 700
+    }
+
+    .modal-body {
+      padding: 1.25rem
+    }
+
+    .modal-footer {
+      gap: .5rem;
+      padding: .9rem 1.25rem;
+      border-top-color: var(--border)
+    }
+
+    @media (max-width: 575.98px) {
+      .modal-dialog {
+        max-width: calc(100vw - 1rem);
+        margin: .5rem
+      }
+
+      .modal-header,
+      .modal-body {
+        padding: 1rem
+      }
+
+      .modal-footer {
+        padding: .75rem 1rem
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .hero .btn,
       .feature-item {
@@ -791,7 +836,7 @@
         </div>
         <div class="col-lg-7">
           <div class="row g-3">
-            <div class="col-md-6"><article class="surface p-4 h-100"><h3 class="h6 fw-bold">Payment procedure</h3><p class="small text-secondary mb-0">Payments are recorded and verified by authorized market staff. The system does not currently collect online payments.</p></article></div>
+            <div class="col-md-6"><article class="surface p-4 h-100"><h3 class="h6 fw-bold">Payment procedure</h3><p class="small text-secondary mb-0">Payments are made in person at the Market Office and recorded by authorized staff. The system does not accept or process online payments.</p></article></div>
             <div class="col-md-6"><article class="surface p-4 h-100"><h3 class="h6 fw-bold">Lease information</h3><p class="small text-secondary mb-0">When an application is approved, staff can generate a lease contract. Applicants can view their lease documents from their account.</p></article></div>
             <div class="col-md-6"><article class="surface p-4 h-100"><h3 class="h6 fw-bold">Payment monitoring</h3><p class="small text-secondary mb-0">Applicants can review recorded payment history. Receipts are available for transactions marked as paid.</p></article></div>
             <div class="col-md-6"><article class="surface p-4 h-100"><h3 class="h6 fw-bold">Important reminders</h3><p class="small text-secondary mb-0">Rates and lease terms shown are system records, not a quotation or a complete statement of municipal policy. Confirm details with the Market Office.</p></article></div>

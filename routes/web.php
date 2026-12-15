@@ -1,5 +1,5 @@
 <?php
-use App\Http\Controllers\{ActivityLogController, AdminSettingsController, ApplicationController, AuthController, BuildingController, DashboardController, LandingController, LeaseController, MyController, PaymentController, RegistrantController, StallController};
+use App\Http\Controllers\{ActivityLogController, AdminSettingsController, ApplicationController, AuthController, BuildingController, DashboardController, LandingController, LeaseController, MarketImportController, MyController, PaymentController, RegistrantController, StallController};
 use App\Http\Middleware\RoleMiddleware;
 use Illuminate\Support\Facades\Route;
 
@@ -47,7 +47,17 @@ Route::middleware(['auth', 'auth.session', RoleMiddleware::class . ':admin'])->g
     Route::put('/admin/settings/contact', [AdminSettingsController::class, 'updateContact'])->name('admin.settings.contact.update');
     Route::get('/registrants/{registrant}/profile', [RegistrantController::class, 'show'])->name('registrants.show');
     Route::resource('registrants', RegistrantController::class)->except('show');
+    Route::get('/buildings/import', [MarketImportController::class, 'buildingForm'])->name('buildings.import');
+    Route::get('/buildings/import/template', [MarketImportController::class, 'buildingTemplate'])->name('buildings.import.template');
+    Route::post('/buildings/import/preview', [MarketImportController::class, 'previewBuildings'])->name('buildings.import.preview');
+    Route::post('/buildings/import/commit', [MarketImportController::class, 'commitBuildings'])->name('buildings.import.commit');
+    Route::get('/buildings/import/errors/{token}', [MarketImportController::class, 'buildingErrors'])->name('buildings.import.errors');
     Route::resource('stalls', StallController::class)->except('show');
+    Route::get('/stalls/import', [MarketImportController::class, 'stallForm'])->name('stalls.import');
+    Route::get('/stalls/import/template', [MarketImportController::class, 'stallTemplate'])->name('stalls.import.template');
+    Route::post('/stalls/import/preview', [MarketImportController::class, 'previewStalls'])->name('stalls.import.preview');
+    Route::post('/stalls/import/commit', [MarketImportController::class, 'commitStalls'])->name('stalls.import.commit');
+    Route::get('/stalls/import/errors/{token}', [MarketImportController::class, 'stallErrors'])->name('stalls.import.errors');
     Route::get('/buildings', [BuildingController::class, 'index'])->name('buildings.index');
     Route::post('/buildings', [BuildingController::class, 'store'])->name('buildings.store');
     Route::put('/buildings/{building}', [BuildingController::class, 'update'])->name('buildings.update');

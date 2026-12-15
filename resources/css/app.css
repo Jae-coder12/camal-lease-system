@@ -15,11 +15,24 @@
     --color-market-text: #263746;
     --color-market-muted: #6b7780;
     --color-market-border: #e1e8e3;
+    --color-market-surface: #ffffff;
+    --color-market-surface-alt: #f7f9f8;
 }
 
 :focus-visible {
     outline: 3px solid #27845b !important;
     outline-offset: 3px;
+}
+
+.building-list-scroll {
+    max-height: min(70vh, 760px);
+    overflow-y: auto;
+}
+
+.building-list-scroll thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
 }
 
 /* Bootstrap uses .collapse for display toggling; Tailwind's same-name utility hides its contents. */

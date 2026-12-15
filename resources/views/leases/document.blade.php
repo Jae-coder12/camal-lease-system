@@ -6,6 +6,8 @@
   h3{font-size:12px;text-align:center;margin:20px 0 10px}
   p{margin:0 0 10px}.contract-meta{text-align:right;margin-bottom:18px}
   .terms li{margin-bottom:7px;padding-left:3px}
+  .document-seal{text-align:center;margin:0 0 12px}
+  .document-seal img{width:58px;height:58px;object-fit:contain}
   .sig{width:100%;margin-top:45px}.sig td{width:50%;text-align:center;vertical-align:top;padding:0 12px}
   .line{border-top:1px solid #000;margin:0 15px;padding-top:5px}
   .notary{margin-top:42px}.notary-grid{width:100%;margin-top:16px}
@@ -23,6 +25,7 @@
 <div class="no-print bar"><button onclick="window.print()">🖨 Print</button><a href="{{ route('leases.download',$lease) }}">⬇ Download PDF</a></div>
 @endif
 
+<div class="document-seal"><img src="{{ $pdf ? public_path('image/logocamal.jpg') : asset('image/logocamal.jpg') }}" alt="Bayan ng Camalaniugan seal"></div>
 <div class="contract-meta">Control No.: {{ $tenantControlNumber }}</div>
 <h2>CONTRACT OF LEASE OF MARKET STALL</h2>
 <div class="sub">Stall Rental Agreement &bull; Contract No. {{ $lease->contract_number }}</div>

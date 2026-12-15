@@ -31,7 +31,10 @@ class StallController extends Controller
     public function index()
     {
         return view('stalls.index', [
-            'stalls' => Stall::with(['building', 'owner', 'applications' => fn ($q) => $q->where('status', 'pending')])
+            'stalls' => Stall::with([
+                'building', 'owner', 'leases', 'occupants',
+                'applications' => fn ($q) => $q->whereIn('status', ['pending', 'under_review']),
+            ])
                 ->when(request('building_id'), fn ($q, $id) => $q->where('building_id', $id))
                 ->when(request('q'), fn ($q, $term) => $q->where('stall_number', 'like', '%' . addcslashes($term, '%_') . '%'))
                 ->orderBy('building_id')->orderBy('display_order')->orderBy('stall_number')->paginate(20)->withQueryString(),
@@ -49,7 +52,7 @@ class StallController extends Controller
         $data = $request->validate($this->rules());
         $data['needs_verification'] = $request->boolean('needs_verification');
         $data['monthly_rate'] = $data['rental_rate'];
-        $data['location'] = $data['location'] ?: 'Building ' . Building::findOrFail($data['building_id'])->code;
+        $data['location'] = ($data['location'] ?? null) ?: 'Building ' . Building::findOrFail($data['building_id'])->code;
         $data['status'] = $request->filled('registrant_id') ? 'occupied' : $data['status'];
         DB::transaction(function () use ($data, $request) {
             $stall = Stall::create(Arr::except($data, 'registrant_id'));
@@ -68,7 +71,7 @@ class StallController extends Controller
         $data = $request->validate($this->rules($stall));
         $data['needs_verification'] = $request->boolean('needs_verification');
         $data['monthly_rate'] = $data['rental_rate'];
-        $data['location'] = $data['location'] ?: 'Building ' . Building::findOrFail($data['building_id'])->code;
+        $data['location'] = ($data['location'] ?? null) ?: 'Building ' . Building::findOrFail($data['building_id'])->code;
         $data['status'] = $request->filled('registrant_id') ? 'occupied' : $data['status'];
         DB::transaction(function () use ($data, $request, $stall) {
             $lockedStall = Stall::query()->lockForUpdate()->findOrFail($stall->id);

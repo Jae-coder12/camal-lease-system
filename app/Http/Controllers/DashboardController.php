@@ -11,12 +11,20 @@ class DashboardController extends Controller
         $user = auth()->user();
 
         if ($user->isAdmin()) {
-            $buildings = Building::withCount([
-                'stalls',
-                'stalls as occupied_stalls_count' => fn ($q) => $q->where('status', 'occupied'),
-                'stalls as available_stalls_count' => fn ($q) => $q->where('status', 'available')->where('needs_verification', false)
-                    ->whereDoesntHave('applications', fn ($apps) => $apps->where('status', 'pending')),
-            ])->where('is_active', true)->orderBy('code')->get();
+            $buildings = Building::where('is_active', true)
+                ->with(['stalls' => fn ($query) => $query->with([
+                    'building',
+                    'leases',
+                    'applications' => fn ($applications) => $applications->whereIn('status', ['pending', 'under_review']),
+                ])])
+                ->orderBy('code')->get();
+            foreach ($buildings as $building) {
+                $buildingStats = Stall::availabilityStatistics($building->stalls);
+                $building->setAttribute('stalls_count', $buildingStats['total']);
+                $building->setAttribute('occupied_stalls_count', $buildingStats['occupied']);
+                $building->setAttribute('available_stalls_count', $buildingStats['available']);
+            }
+            $stallStats = Stall::availabilityStatistics($buildings->flatMap->stalls);
             $months = collect(range(5, 0))->map(fn ($offset) => now()->startOfMonth()->subMonths($offset));
             $income = $months->map(fn ($month) => (float) Payment::where('status', 'paid')
                 ->whereBetween('payment_date', [$month->toDateString(), $month->copy()->endOfMonth()->toDateString()])
@@ -36,10 +44,9 @@ class DashboardController extends Controller
             return view('dashboard.admin', [
                 'stats' => [
                     'Total Buildings' => Building::where('is_active', true)->count(),
-                    'Total Market Stalls' => Stall::count(),
-                    'Occupied Stalls' => Stall::where('status', 'occupied')->count(),
-                    'Available Stalls' => Stall::where('status', 'available')->where('needs_verification', false)
-                        ->whereDoesntHave('applications', fn ($q) => $q->where('status', 'pending'))->count(),
+                    'Total Market Stalls' => $stallStats['total'],
+                    'Occupied Stalls' => $stallStats['occupied'],
+                    'Available Stalls' => $stallStats['available'],
                     'Pending Applications' => Application::where('status', 'pending')->count(),
                     'Pending Transactions' => \App\Models\Payment::where('status', 'pending')->count(),
                     'Applications Under Review' => Application::where('status', 'under_review')->count(),

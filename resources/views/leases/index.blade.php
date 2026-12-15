@@ -26,6 +26,6 @@
 <label class="form-label small">Contract terms</label><textarea name="contract_terms" class="form-control form-control-sm mb-2" rows="4">{{ $l->contract_terms }}</textarea><button class="btn btn-sm btn-success">Create renewed contract</button></form></details>
 @endif
 @if($l->status==='active')<form method="POST" action="{{ route('leases.end',$l) }}" class="d-inline" onsubmit="return confirm('Terminate this lease and release this occupant space?')">@csrf<button class="btn btn-sm btn-outline-danger">Terminate</button></form>@endif</td></tr>
-@empty <tr><td colspan="9" class="text-center text-muted">No leases match this filter.</td></tr>@endforelse
+@empty <tr><td colspan="9" class="text-center text-muted py-5"><i class="bi bi-file-earmark-text d-block fs-3 mb-2"></i>@if($leases->total() === 0)<strong>No lease records are available yet.</strong>@else No leases match this filter.@endif</td></tr>@endforelse
 </tbody></table></div></div><div class="mt-3">{{ $leases->links('pagination::bootstrap-5') }}</div>
 @endsection

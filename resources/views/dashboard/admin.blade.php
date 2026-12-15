@@ -3,20 +3,20 @@
 @section('content')
 @php
   $statMeta = [
-    'Total Buildings' => ['bi-buildings', route('buildings.index'), 'mint'],
-    'Total Market Stalls' => ['bi-grid-3x3-gap', route('stalls.index'), 'blue'],
-    'Occupied Stalls' => ['bi-shop', route('stalls.index'), 'amber'],
-    'Available Stalls' => ['bi-check2-circle', route('stalls.index'), 'green'],
-    'Pending Applications' => ['bi-hourglass-split', route('applications.index', ['status' => 'pending']), 'amber'],
-    'Pending Transactions' => ['bi-receipt', route('payments.index'), 'amber'],
-    'Applications Under Review' => ['bi-search', route('applications.index', ['status' => 'under_review']), 'blue'],
-    'Approved Applications' => ['bi-check-circle', route('applications.index', ['status' => 'approved']), 'green'],
-    'Rejected Applications' => ['bi-x-circle', route('applications.index', ['status' => 'rejected']), 'red'],
-    'Completed Transactions' => ['bi-clipboard-check', route('payments.index', ['status' => 'paid']), 'green'],
-    'Active Lease Contracts' => ['bi-file-earmark-check', route('leases.index', ['status' => 'active']), 'green'],
-    'Expiring Lease Contracts' => ['bi-alarm', route('leases.index', ['status' => 'expiring']), 'amber'],
-    'Expired Lease Contracts' => ['bi-calendar-x', route('leases.index', ['status' => 'expired']), 'red'],
-    'Total Registrants' => ['bi-people', route('registrants.index'), 'blue'],
+    'Total Buildings' => [route('buildings.index')],
+    'Total Market Stalls' => [route('stalls.index')],
+    'Occupied Stalls' => [route('stalls.index')],
+    'Available Stalls' => [route('stalls.index')],
+    'Pending Applications' => [route('applications.index', ['status' => 'pending'])],
+    'Pending Transactions' => [route('payments.index')],
+    'Applications Under Review' => [route('applications.index', ['status' => 'under_review'])],
+    'Approved Applications' => [route('applications.index', ['status' => 'approved'])],
+    'Rejected Applications' => [route('applications.index', ['status' => 'rejected'])],
+    'Completed Transactions' => [route('payments.index', ['status' => 'paid'])],
+    'Active Lease Contracts' => [route('leases.index', ['status' => 'active'])],
+    'Expiring Lease Contracts' => [route('leases.index', ['status' => 'expiring'])],
+    'Expired Lease Contracts' => [route('leases.index', ['status' => 'expired'])],
+    'Total Registrants' => [route('registrants.index')],
   ];
   $applicationTotal = array_sum($applicationCounts);
   $buildingTotal = $buildings->sum('stalls_count');
@@ -29,13 +29,11 @@
   .dash-heading p{margin:.28rem 0 0;color:#64748b;font-size:.88rem}
   .dash-shortcuts{display:flex;flex-wrap:wrap;gap:.5rem}
   .dash-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem;margin-bottom:1.25rem}
-  .dash-stat{display:flex;min-width:0;min-height:92px;align-items:center;gap:.8rem;padding:.9rem 1rem;border:1px solid #e6ebf0;border-radius:13px;background:#fff;box-shadow:0 4px 16px rgba(18,50,74,.045);color:inherit;text-decoration:none;transition:transform .16s,box-shadow .16s}
-  .dash-stat:hover{transform:translateY(-2px);box-shadow:0 9px 22px rgba(18,50,74,.09)}
-  .dash-stat-icon{display:grid;flex:0 0 40px;width:40px;height:40px;place-items:center;border-radius:11px;font-size:1.05rem}
-  .dash-stat-icon.mint,.dash-stat-icon.green{background:#e7f3ed;color:#198754}.dash-stat-icon.blue{background:#eaf2f8;color:#25658a}.dash-stat-icon.amber{background:#fff4de;color:#9a6700}.dash-stat-icon.red{background:#fdecec;color:#b42318}
-  .dash-stat-value{color:#12324a;font-size:1.4rem;font-weight:780;line-height:1.1}
+  .dash-stat{display:flex;min-width:0;min-height:86px;align-items:center;padding:.85rem 1rem;border:1px solid #e2e8f0;border-radius:8px;background:#fff;color:inherit;text-decoration:none}
+  .dash-stat:hover{border-color:#9bbdac;background:#fbfdfb}
+  .dash-stat-value{color:#153653;font-size:1.4rem;font-weight:700;line-height:1.1}
   .dash-stat-label{margin-top:.28rem;color:#64748b;font-size:.76rem;line-height:1.25}
-  .dash-panel{height:100%;border:1px solid #e4eaf0;border-radius:13px;background:#fff;box-shadow:0 5px 18px rgba(18,50,74,.045)}
+  .dash-panel{height:100%;border:1px solid #e2e8f0;border-radius:8px;background:#fff}
   .dash-panel-head{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.9rem 1rem;border-bottom:1px solid #edf1f4}
   .dash-panel-title{margin:0;color:#12324a;font-size:.91rem;font-weight:750}
   .dash-panel-body{padding:1rem}
@@ -51,7 +49,7 @@
   .dash-expiry-row{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.72rem 0;border-bottom:1px solid #edf1f4}
   .dash-expiry-row:last-child{border-bottom:0}
   @media(max-width:1100px){.dash-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
-  @media(max-width:700px){.dash-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.dash-stat{min-height:80px;padding:.7rem}.dash-stat-icon{flex-basis:35px;width:35px;height:35px}.dash-stat-value{font-size:1.2rem}.dash-heading{align-items:flex-start;flex-direction:column}.dash-chart{height:220px}}
+  @media(max-width:700px){.dash-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.dash-stat{min-height:76px;padding:.7rem}.dash-stat-value{font-size:1.2rem}.dash-heading{align-items:flex-start;flex-direction:column}.dash-chart{height:220px}}
   @media(max-width:370px){.dash-stats{grid-template-columns:1fr}}
 </style>
 
@@ -65,9 +63,8 @@
 
 <section class="dash-stats" aria-label="Market summary">
   @foreach($stats as $label => $value)
-    @php [$icon, $url, $tone] = $statMeta[$label] ?? ['bi-bar-chart', '#reports', 'blue']; @endphp
+    @php [$url] = $statMeta[$label] ?? ['#reports']; @endphp
     <a class="dash-stat" href="{{ $url }}">
-      <span class="dash-stat-icon {{ $tone }}"><i class="bi {{ $icon }}"></i></span>
       <span class="min-w-0"><span class="dash-stat-value d-block">{{ number_format($value) }}</span><span class="dash-stat-label d-block">{{ $label }}</span></span>
     </a>
   @endforeach

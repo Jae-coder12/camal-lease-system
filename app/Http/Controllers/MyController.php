@@ -4,17 +4,21 @@ namespace App\Http\Controllers;
 use App\Models\{Application, Stall};
 use App\Notifications\MarketSystemNotification;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\{Auth, DB};
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class MyController extends Controller
 {
-    public function stalls()
+    public function stalls(Request $request)
     {
+        $filters = $request->validate([
+            'stall' => ['nullable', 'integer', 'exists:stalls,id'],
+        ]);
         $reg = auth()->user()->registrant;
-        $stalls = Stall::with(['building', 'owner', 'activeLease', 'applications' => fn ($q) => $q->where('status', 'pending')])
+        $stalls = Stall::with(['building', 'owner', 'leases', 'occupants', 'applications' => fn ($q) => $q->whereIn('status', ['pending', 'under_review'])])
             ->whereHas('building', fn ($query) => $query->where('is_active', true))
+            ->when($filters['stall'] ?? null, fn ($query, $stallId) => $query->whereKey($stallId))
             ->where('status', '!=', 'inactive')->orderBy('building_id')->orderBy('display_order')->orderBy('stall_number')
             ->paginate(30)->withQueryString();
         return view('my.stalls', compact('stalls', 'reg'));
@@ -31,7 +35,7 @@ class MyController extends Controller
 
         DB::transaction(function () use ($request, $stall, $reg, $data) {
             $lockedStall = Stall::query()->lockForUpdate()->findOrFail($stall->id);
-            if ($reg->applications()->where('stall_id', $lockedStall->id)->where('status', 'pending')->exists()) {
+            if ($reg->applications()->where('stall_id', $lockedStall->id)->whereIn('status', ['pending', 'under_review'])->exists()) {
                 throw ValidationException::withMessages(['stall' => 'You already have a pending application for this stall.']);
             }
             if ($reg->leases()->where('stall_id', $lockedStall->id)->where('status', 'active')
@@ -116,13 +120,30 @@ class MyController extends Controller
             'address' => ['required', 'string', 'max:255'],
             'contact_number' => ['required', 'regex:/^[0-9+\-\s()]{7,20}$/'],
             'email' => ['required', 'email', Rule::unique('users', 'email')->ignore(auth()->id())],
+            'current_password' => ['required_with:password', 'current_password'],
+            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ], ['birthdate.before_or_equal' => 'You must be at least 18 years old.']);
 
         DB::transaction(function () use ($data, $registrant) {
-            $registrant->update(collect($data)->except('email')->all());
-            auth()->user()->update(['name' => $data['name'], 'email' => $data['email']]);
+            $registrant->update(collect($data)->except([
+                'email', 'current_password', 'password', 'password_confirmation',
+            ])->all());
+            $user = auth()->user();
+            $user->name = $data['name'];
+            $user->email = $data['email'];
+            if (!empty($data['password'])) {
+                $user->password = $data['password'];
+                $user->setRememberToken(\Illuminate\Support\Str::random(60));
+            }
+            $user->save();
         });
+        if (!empty($data['password'])) {
+            Auth::logoutOtherDevices($data['password']);
+            $request->session()->regenerate();
+        }
 
-        return back()->with('success', 'Your profile has been updated.');
+        return back()->with('success', !empty($data['password'])
+            ? 'Your profile and password have been updated. Other devices have been signed out.'
+            : 'Your profile has been updated.');
     }
 }

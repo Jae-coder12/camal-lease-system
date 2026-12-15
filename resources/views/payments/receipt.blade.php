@@ -7,6 +7,8 @@
     <title>Receipt {{ $payment->reference_number }}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
+        .receipt-seal{width:60px;height:60px;flex:0 0 60px;border-radius:50%;object-fit:contain}
+
         @media print {
             .no-print {
                 display: none !important
@@ -25,9 +27,12 @@
         <div class="receipt card shadow-sm">
             <div class="card-body p-4 p-md-5">
                 <div class="d-flex justify-content-between border-bottom pb-3 mb-4">
-                    <div>
-                        <h1 class="h4 fw-bold">Municipality of Camalaniugan</h1>
-                        <div class="text-muted">Public Market · Official Payment Receipt</div>
+                    <div class="d-flex align-items-center gap-3">
+                        <img class="receipt-seal" src="{{ asset('image/logocamal.jpg') }}" alt="Bayan ng Camalaniugan seal">
+                        <div>
+                            <h1 class="h4 fw-bold">Municipality of Camalaniugan</h1>
+                            <div class="text-muted">Public Market · Official Payment Receipt</div>
+                        </div>
                     </div>
                     <div class="text-end">
                         <div class="small text-muted">Receipt reference</div><strong>{{ $payment->reference_number }}</strong>

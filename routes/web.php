@@ -5,7 +5,9 @@ use Illuminate\Support\Facades\Route;
 
 // Public
 Route::get('/', [LandingController::class, 'index'])->name('landing');
+Route::get('/register', [LandingController::class, 'showRegister'])->name('register.form')->middleware('guest');
 Route::post('/register', [LandingController::class, 'register'])->name('register');
+Route::post('/contact', [LandingController::class, 'contact'])->middleware('throttle:5,1')->name('contact.submit');
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login')->middleware('guest');
 Route::post('/login', [AuthController::class, 'login'])->middleware('guest');
 Route::get('/admin/login', [AuthController::class, 'showAdminLogin'])->name('admin.login')->middleware('guest');
@@ -17,7 +19,7 @@ Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Any logged-in user
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'auth.session'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/leases/{lease}/document', [LeaseController::class, 'document'])->name('leases.document');
     Route::get('/leases/{lease}/download', [LeaseController::class, 'download'])->name('leases.download');
@@ -25,10 +27,10 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::get('/admin/dashboard', [DashboardController::class, 'index'])
-    ->middleware(['auth', RoleMiddleware::class . ':admin'])->name('admin.dashboard');
+    ->middleware(['auth', 'auth.session', RoleMiddleware::class . ':admin'])->name('admin.dashboard');
 
 // Stall owner / applicant
-Route::middleware(['auth', RoleMiddleware::class . ':user'])->prefix('my')->name('my.')->group(function () {
+Route::middleware(['auth', 'auth.session', RoleMiddleware::class . ':user'])->prefix('my')->name('my.')->group(function () {
     Route::get('/stalls', [MyController::class, 'stalls'])->name('stalls');
     Route::post('/stalls/{stall}/apply', [MyController::class, 'apply'])->name('apply');
     Route::get('/applications', [MyController::class, 'applications'])->name('applications');
@@ -38,10 +40,11 @@ Route::middleware(['auth', RoleMiddleware::class . ':user'])->prefix('my')->name
 });
 
 // Admin only
-Route::middleware(['auth', RoleMiddleware::class . ':admin'])->group(function () {
+Route::middleware(['auth', 'auth.session', RoleMiddleware::class . ':admin'])->group(function () {
     Route::get('/admin/activity-logs', [ActivityLogController::class, 'index'])->name('admin.activity-logs');
     Route::get('/admin/settings', [AdminSettingsController::class, 'edit'])->name('admin.settings');
     Route::put('/admin/settings', [AdminSettingsController::class, 'update'])->name('admin.settings.update');
+    Route::put('/admin/settings/contact', [AdminSettingsController::class, 'updateContact'])->name('admin.settings.contact.update');
     Route::get('/registrants/{registrant}/profile', [RegistrantController::class, 'show'])->name('registrants.show');
     Route::resource('registrants', RegistrantController::class)->except('show');
     Route::resource('stalls', StallController::class)->except('show');

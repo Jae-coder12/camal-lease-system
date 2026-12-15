@@ -23,7 +23,7 @@
           <td>{{ $activity->subject_type ? class_basename($activity->subject_type) : '—' }}@if($activity->subject_id) <span class="text-muted">#{{ $activity->subject_id }}</span>@endif</td>
           <td class="small text-muted">{{ $activity->details ?: '—' }}</td>
         </tr>
-      @empty<tr><td colspan="5" class="text-center text-muted py-4">No activity records match this search.</td></tr>@endforelse
+      @empty<tr><td colspan="5" class="text-center text-muted py-5"><i class="bi bi-clock-history d-block fs-3 mb-2"></i>@if($activities->total() === 0)<strong>No activities have been recorded yet.</strong>@else No activity records match this search.@endif</td></tr>@endforelse
       </tbody>
     </table>
   </div>

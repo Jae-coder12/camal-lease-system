@@ -8,4 +8,21 @@
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+    --color-market-green: #176b45;
+    --color-market-navy: #173b57;
+    --color-market-gold: #f2b824;
+    --color-market-background: #f3f6f4;
+    --color-market-text: #263746;
+    --color-market-muted: #6b7780;
+    --color-market-border: #e1e8e3;
+}
+
+:focus-visible {
+    outline: 3px solid #27845b !important;
+    outline-offset: 3px;
+}
+
+/* Bootstrap uses .collapse for display toggling; Tailwind's same-name utility hides its contents. */
+.collapse {
+    visibility: visible;
 }

@@ -33,6 +33,36 @@ class MarketWorkflowTest extends TestCase
         $this->assertDatabaseHas('users', ['username' => 'marketvendor']);
     }
 
+    public function test_registration_form_has_a_separate_page_and_landing_links_to_it(): void
+    {
+        $landing = $this->get(route('landing'))->assertOk()
+            ->assertSee('href="' . route('register.form') . '"', false)
+            ->assertSee('aria-label="Applicant Login">Login', false)
+            ->assertSee('aria-label="Admin Login">Login', false)
+            ->assertDontSee('Register as an applicant')
+            ->assertDontSee('#register');
+
+        preg_match('/<div class="navbar-account-actions">(.*?)<\/div>/s', $landing->getContent(), $accountActions);
+        $this->assertCount(2, $accountActions);
+        $this->assertSame(1, substr_count($accountActions[1], '>Login</a>'));
+        $this->assertStringNotContainsString('name="birthdate"', $landing->getContent());
+
+        $this->get(route('register.form'))->assertOk()
+            ->assertSee('Create your account')
+            ->assertSee('name="birthdate"', false)
+            ->assertSee('action="' . route('register') . '"', false);
+    }
+
+    public function test_applicant_and_admin_login_pages_have_back_to_home_buttons(): void
+    {
+        foreach (['login', 'admin.login'] as $routeName) {
+            $this->get(route($routeName))->assertOk()
+                ->assertSee('Back to home')
+                ->assertSee('class="auth-back-button"', false)
+                ->assertSee(route('landing'), false);
+        }
+    }
+
     public function test_approval_assigns_a_lease_and_closes_competing_applications(): void
     {
         [$admin, $first, $second, $stall] = $this->workflowFixture();
@@ -147,6 +177,8 @@ class MarketWorkflowTest extends TestCase
     public function test_password_reset_page_updates_password_using_a_valid_broker_token(): void
     {
         $applicant = User::factory()->create(['role' => 'user']);
+        $oldPasswordHash = $applicant->password;
+        $oldRememberToken = $applicant->remember_token;
         $token = Password::createToken($applicant);
         $this->get(route('password.reset', ['token' => $token, 'email' => $applicant->email]))
             ->assertOk()->assertSee('Choose a new password');
@@ -157,11 +189,72 @@ class MarketWorkflowTest extends TestCase
             'password' => 'NewVendorPass123!',
             'password_confirmation' => 'NewVendorPass123!',
         ])->assertRedirect(route('login'))->assertSessionHas('status');
+        $this->assertNotSame($oldRememberToken, $applicant->fresh()->remember_token);
 
         $this->post(route('login'), [
             'login' => $applicant->email,
             'password' => 'NewVendorPass123!',
         ])->assertRedirect(route('dashboard'));
+
+        $this->actingAs($applicant->fresh())
+            ->withSession(['password_hash_web' => $oldPasswordHash])
+            ->get(route('dashboard'))
+            ->assertRedirect(route('login'));
+    }
+
+    public function test_applicant_password_change_keeps_current_session_and_rejects_old_sessions(): void
+    {
+        $applicant = $this->makeApplicant('password-change@example.test', 'passwordchange');
+        $oldPasswordHash = $applicant->password;
+        $this->actingAs($applicant)->get(route('dashboard'))->assertOk();
+        $oldSessionId = app('session.store')->getId();
+
+        $this->put(route('my.profile.update'), [
+            'name' => $applicant->registrant->name,
+            'email' => $applicant->email,
+            'status' => $applicant->registrant->status,
+            'citizenship' => $applicant->registrant->citizenship,
+            'birthdate' => $applicant->registrant->birthdate->toDateString(),
+            'address' => $applicant->registrant->address,
+            'contact_number' => $applicant->registrant->contact_number,
+            'current_password' => 'password',
+            'password' => 'NewApplicantPass123!',
+            'password_confirmation' => 'NewApplicantPass123!',
+        ])->assertRedirect()->assertSessionHas('success', 'Your profile and password have been updated. Other devices have been signed out.');
+
+        $this->assertNotSame($oldSessionId, app('session.store')->getId());
+        $this->assertAuthenticatedAs($applicant);
+        $this->actingAs($applicant->fresh())
+            ->withSession(['password_hash_web' => $oldPasswordHash])
+            ->get(route('dashboard'))
+            ->assertRedirect(route('login'));
+    }
+
+    public function test_administrator_password_change_regenerates_session_and_rejects_old_sessions(): void
+    {
+        $admin = User::factory()->create([
+            'role' => 'admin',
+            'password' => Hash::make('OldAdminPass123!'),
+        ]);
+        $oldPasswordHash = $admin->password;
+        $this->actingAs($admin)->get(route('admin.settings'))->assertOk();
+        $oldSessionId = app('session.store')->getId();
+
+        $this->put(route('admin.settings.update'), [
+            'name' => $admin->name,
+            'email' => $admin->email,
+            'current_password' => 'OldAdminPass123!',
+            'password' => 'NewAdminPass123!',
+            'password_confirmation' => 'NewAdminPass123!',
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $this->assertNotSame($oldSessionId, app('session.store')->getId());
+        $this->assertTrue(Hash::check('NewAdminPass123!', $admin->fresh()->password));
+        $this->assertAuthenticatedAs($admin);
+        $this->actingAs($admin->fresh())
+            ->withSession(['password_hash_web' => $oldPasswordHash])
+            ->get(route('admin.dashboard'))
+            ->assertRedirect(route('login'));
     }
 
     public function test_admin_settings_are_role_protected_and_record_account_changes(): void
@@ -276,6 +369,7 @@ class MarketWorkflowTest extends TestCase
         ]);
 
         $response = $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()
+            ->assertSee('image/logocamal.jpg')
             ->assertSee('Pending Transactions')
             ->assertSee('Building Management')
             ->assertSee('Stall Assignments & Occupants')
@@ -341,6 +435,7 @@ class MarketWorkflowTest extends TestCase
         ]);
 
         $this->actingAs($applicant)->get(route('dashboard'))->assertOk()
+            ->assertSee('image/logocamal.jpg')
             ->assertSee('Application tracking')
             ->assertSee('PM-OWNED-001')
             ->assertSee('Current stall assignments')
@@ -376,6 +471,7 @@ class MarketWorkflowTest extends TestCase
         $this->assertNotEmpty($lease->contract_terms);
 
         $this->get(route('leases.document', $lease))->assertOk()
+            ->assertSee('image/logocamal.jpg')
             ->assertSee($lease->contract_number)
             ->assertSee('CONTRACT OF LEASE OF MARKET STALL')
             ->assertSee('Control No.')
@@ -478,6 +574,42 @@ class MarketWorkflowTest extends TestCase
             'purpose' => 'Fruit vendor',
         ])->assertSessionHasErrors('stall');
         $this->assertSame(1, Application::where('stall_id', $stall->id)->count());
+    }
+
+    public function test_landing_stall_filters_and_applications_use_the_same_capacity_rule(): void
+    {
+        [, $applicant, , $stall] = $this->workflowFixture();
+        $this->assertTrue($stall->canReceiveApplication());
+        $this->assertSame('available', $stall->availabilityStatus());
+
+        $this->get(route('landing'))->assertOk()
+            ->assertSee('id="features"', false)
+            ->assertSee('id="rental-information"', false)
+            ->assertSee('id="faqs"', false)
+            ->assertSee('How can I check stall availability?')
+            ->assertSee('id="availability-filter"', false)
+            ->assertSee('id="category-filter"', false)
+            ->assertSee('data-status="available"', false)
+            ->assertSee('data-apply="yes"', false)
+            ->assertSee('data-apply-url="' . route('my.stalls', ['stall' => $stall->id]) . '#stall-' . $stall->id . '"', false)
+            ->assertSee('₱600.00');
+
+        $application = Application::create([
+            'registrant_id' => $applicant->registrant->id,
+            'stall_id' => $stall->id,
+            'purpose' => 'Vegetable sales',
+        ]);
+        $this->assertFalse($stall->fresh()->canReceiveApplication());
+        $this->assertSame('pending', $stall->fresh()->availabilityStatus());
+        $application->transitionTo('under_review', 'Review started.');
+        $this->assertSame(0, $stall->fresh()->remainingCapacity());
+
+        $this->get(route('landing'))->assertOk()
+            ->assertSee('data-status="pending"', false)
+            ->assertSee('data-apply="no"', false);
+        $this->actingAs($applicant)->get(route('my.stalls', ['stall' => $stall->id]))
+            ->assertOk()->assertSee('id="stall-' . $stall->id . '"', false)
+            ->assertSee('Application pending review.');
     }
 
     public function test_authorized_payment_records_update_the_monthly_balance(): void
@@ -609,37 +741,111 @@ class MarketWorkflowTest extends TestCase
 
         $this->actingAs($applicant)->get(route('buildings.index'))->assertForbidden();
         $this->get(route('admin.dashboard'))->assertForbidden();
-        $this->get(route('payments.receipt', $payment))->assertOk();
+        $this->get(route('payments.receipt', $payment))->assertOk()
+            ->assertSee('image/logocamal.jpg');
         $this->actingAs($otherApplicant)->get(route('payments.receipt', $payment))->assertForbidden();
     }
 
-    public function test_reference_seeder_preserves_five_buildings_and_daily_rates(): void
+    public function test_database_seeder_creates_no_operational_market_records_and_empty_pages_are_clear(): void
     {
-        $this->seed(\Database\Seeders\MarketReferenceSeeder::class);
+        config([
+            'admin.name' => 'Test Administrator',
+            'admin.email' => 'zero-data-admin@example.test',
+            'admin.username' => 'zero-data-admin',
+            'admin.password' => 'SecureAdminPass123!',
+        ]);
+        $this->seed(\Database\Seeders\DatabaseSeeder::class);
 
-        $this->assertSame(5, Building::count());
-        $this->assertSame(208, Stall::count());
-        $this->assertDatabaseHas('stalls', [
-            'stall_number' => '1',
-            'rental_rate' => '20.00',
-            'payment_frequency' => 'daily',
-            'source_occupant_name' => 'Mayflor Ramos',
-        ]);
-        $this->assertDatabaseHas('stalls', [
-            'stall_number' => '233-C',
-            'needs_verification' => 1,
-            'status' => 'inactive',
-        ]);
-        $this->assertDatabaseHas('stalls', [
-            'stall_number' => '251',
-            'rental_rate' => '450.00',
+        foreach (['buildings', 'stalls', 'registrants', 'applications', 'application_status_histories', 'leases', 'payments', 'activity_logs', 'contact_inquiries', 'stall_occupants'] as $table) {
+            $this->assertDatabaseCount($table, 0);
+        }
+        $admin = User::where('email', 'zero-data-admin@example.test')->firstOrFail();
+        $this->assertTrue($admin->isAdmin());
+
+        $landingResponse = $this->get(route('landing'))->assertOk()
+            ->assertSee('No market stalls have been listed yet. Please check again later.')
+            ->assertSee('<strong>0</strong>', false);
+        $this->assertSame(5, substr_count($landingResponse->getContent(), '<strong>0</strong>'));
+        $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()
+            ->assertSee('Total Buildings')->assertSee('Total Market Stalls')->assertSee('Pending Applications');
+        $this->get(route('buildings.index'))->assertOk()->assertSee('No buildings have been registered yet.');
+        $this->get(route('stalls.index'))->assertOk()->assertSee('No market stalls have been registered yet.');
+        $this->get(route('applications.index'))->assertOk()->assertSee('No applications have been submitted yet.');
+        $this->get(route('leases.index'))->assertOk()->assertSee('No lease records are available yet.');
+        $this->get(route('payments.index'))->assertOk()->assertSee('No payment transactions have been recorded yet.');
+        $this->get(route('admin.activity-logs'))->assertOk()->assertSee('No activities have been recorded yet.');
+
+        $this->post(route('buildings.store'), [
+            'code' => 'M1',
+            'name' => 'Verified Municipal Building',
+            'description' => 'Entered by an administrator.',
+        ])->assertRedirect();
+        $building = Building::where('code', 'M1')->firstOrFail();
+        $this->post(route('stalls.store'), [
+            'building_id' => $building->id,
+            'stall_number' => 'M1-01',
+            'size_sqm' => 12,
+            'rental_rate' => 750,
+            'payment_frequency' => 'monthly',
+            'shared_capacity' => 1,
             'status' => 'available',
-        ]);
+        ])->assertRedirect();
         $this->assertDatabaseHas('stalls', [
-            'stall_number' => '246',
-            'rental_rate' => '600.00',
-            'stall_type' => 'Rice & Gilingan',
+            'building_id' => $building->id,
+            'stall_number' => 'M1-01',
+            'rental_rate' => '750.00',
         ]);
+        $this->get(route('landing'))->assertOk()
+            ->assertSee('Verified Municipal Building')
+            ->assertSee('M1-01')
+            ->assertSee('₱750.00');
+        $this->get(route('buildings.index'))->assertOk()
+            ->assertSee('Verified Municipal Building');
+        $this->get(route('stalls.index'))->assertOk()
+            ->assertSee('M1-01');
+    }
+
+    public function test_contact_inquiries_are_validated_sanitized_and_available_to_administrators(): void
+    {
+        $this->post(route('contact.submit'), [
+            'full_name' => '<b>Applicant Name</b>',
+            'email' => 'applicant@example.test',
+            'subject' => '<i>Stall inquiry</i>',
+            'message' => '<script>alert(1)</script>Please advise.',
+        ])->assertRedirect()->assertSessionHas('success');
+
+        $this->assertDatabaseHas('contact_inquiries', [
+            'full_name' => 'Applicant Name',
+            'subject' => 'Stall inquiry',
+            'message' => 'alert(1)Please advise.',
+        ]);
+        $this->post(route('contact.submit'), [
+            'full_name' => 'Spam',
+            'email' => 'invalid',
+            'subject' => 'Test',
+            'message' => 'Test',
+        ])->assertSessionHasErrors('email');
+        $this->post(route('contact.submit'), [
+            'website' => 'spam.example.test',
+            'full_name' => 'Spam',
+            'email' => 'spam@example.test',
+            'subject' => 'Test',
+            'message' => 'Test',
+        ])->assertSessionHasErrors('contact');
+        $this->assertDatabaseCount('contact_inquiries', 1);
+
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($admin)->get(route('admin.settings'))->assertOk()
+            ->assertSee('Contact inquiries')
+            ->assertSee('Applicant Name');
+        $this->put(route('admin.settings.contact.update'), [
+            'office_name' => 'Verified Market Office',
+            'phone' => '',
+            'email' => '',
+            'address' => '',
+            'hours' => '',
+        ])->assertRedirect()->assertSessionHasNoErrors();
+        $this->get(route('landing'))->assertOk()->assertSee('Verified Market Office');
     }
 
     private function registrationData(array $overrides = []): array

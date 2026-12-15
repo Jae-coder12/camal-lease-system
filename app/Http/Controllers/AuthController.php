@@ -61,9 +61,14 @@ class AuthController extends Controller
             ])->save();
         });
 
-        return $status === Password::PASSWORD_RESET
-            ? redirect()->route('login')->with('status', __($status))
-            : back()->withErrors(['email' => __($status)])->withInput($request->only('email'));
+        if ($status === Password::PASSWORD_RESET) {
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('login')->with('status', __($status));
+        }
+
+        return back()->withErrors(['email' => __($status)])->withInput($request->only('email'));
     }
 
     public function login(Request $request)

@@ -5,25 +5,41 @@ use App\Models\{Application, Building, Registrant, Stall, User};
 use App\Notifications\MarketSystemNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\{Auth, DB};
+use Illuminate\Validation\ValidationException;
 
 class LandingController extends Controller
 {
     public function index()
     {
+        $buildings = Building::where('is_active', true)
+            ->with(['stalls' => fn ($query) => $query->with([
+                'building',
+                'owner',
+                'leases',
+                'occupants',
+                'applications' => fn ($applications) => $applications->whereIn('status', ['pending', 'under_review']),
+            ])->orderBy('display_order')->orderBy('stall_number')])
+            ->orderBy('code')->get();
+        $stalls = $buildings->flatMap->stalls;
+        $selectedBuilding = request('building');
+        if ($selectedBuilding && !$buildings->contains('code', $selectedBuilding)) {
+            $selectedBuilding = $buildings->first()?->code;
+        }
+
         return view('landing', [
-            'buildings' => Building::where('is_active', true)
-                ->with(['stalls' => fn ($query) => $query->with(['owner', 'activeLease'])->orderBy('display_order')->orderBy('stall_number')])
-                ->orderBy('code')->get(),
-            'selectedBuilding' => request('building'),
-            'stats' => [
+            'buildings' => $buildings,
+            'selectedBuilding' => $selectedBuilding,
+            'contactSettings' => DB::table('market_contact_settings')->where('id', 1)->first(),
+            'stats' => Stall::availabilityStatistics($stalls) + [
                 'buildings' => Building::where('is_active', true)->count(),
-                'stalls' => Stall::count(),
-                'available' => Stall::where('status', 'available')->where('needs_verification', false)
-                    ->whereDoesntHave('applications', fn ($query) => $query->where('status', 'pending'))->count(),
-                'occupied' => Stall::where('status', 'occupied')->count(),
                 'pending' => Application::where('status', 'pending')->count(),
             ],
         ]);
+    }
+
+    public function showRegister()
+    {
+        return view('auth.register');
     }
 
     public function register(Request $request)
@@ -65,5 +81,31 @@ class LandingController extends Controller
         Auth::login($user);
         return redirect()->route('dashboard')
             ->with('success', 'Registration complete! Your control number is ' . $user->registrant->control_number);
+    }
+
+    public function contact(Request $request)
+    {
+        if ($request->filled('website')) {
+            throw ValidationException::withMessages([
+                'contact' => 'The inquiry could not be submitted. Please try again.',
+            ]);
+        }
+
+        $data = $request->validate([
+            'full_name' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'email', 'max:255'],
+            'subject' => ['required', 'string', 'max:150'],
+            'message' => ['required', 'string', 'max:5000'],
+        ]);
+        $data = array_map(fn (string $value) => strip_tags(trim($value)), $data);
+        DB::table('contact_inquiries')->insert($data + [
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        return back()->with(
+            'success',
+            'Your inquiry has been recorded for market office review. Email notification delivery is not configured; please use the contact details listed here for urgent matters.',
+        );
     }
 }

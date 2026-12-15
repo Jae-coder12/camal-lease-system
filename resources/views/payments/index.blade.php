@@ -68,7 +68,7 @@
                     </td>
                 </tr>
                 @empty<tr>
-                    <td colspan="8" class="text-center text-muted">No payment transactions match these filters.</td>
+                    <td colspan="8" class="text-center text-muted py-5"><i class="bi bi-receipt d-block fs-3 mb-2"></i>@if($payments->total() === 0)<strong>No payment transactions have been recorded yet.</strong>@else No payment transactions match these filters.@endif</td>
                 </tr>@endforelse
             </tbody>
         </table>

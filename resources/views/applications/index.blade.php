@@ -28,6 +28,6 @@ Contact: {{ $a->registrant->contact_number }} · Email: {{ $a->registrant->user?
 </div>
 @elseif($a->status==='approved')<form method="POST" action="{{ route('applications.complete',$a) }}">@csrf<button class="btn btn-sm btn-primary">Mark completed</button></form>@endif
 </td></tr>
-@empty<tr><td colspan="6" class="text-center text-muted">No applications match this filter.</td></tr>@endforelse
+@empty<tr><td colspan="6" class="text-center text-muted py-5"><i class="bi bi-inbox d-block fs-3 mb-2"></i>@if($apps->total() === 0)<strong>No applications have been submitted yet.</strong><div class="small mt-1">Applications submitted by applicants will appear here for review.</div>@else No applications match this filter.@endif</td></tr>@endforelse
 </tbody></table></div></div><div class="mt-3">{{ $apps->links('pagination::bootstrap-5') }}</div>
 @endsection

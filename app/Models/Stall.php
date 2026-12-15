@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class Stall extends Model
@@ -34,10 +35,10 @@ class Stall extends Model
 
     public function occupiedCapacity(): int
     {
-        $leaseOccupants = $this->leases()->where('status', 'active')
-            ->where(fn ($query) => $query->whereNull('end_date')->orWhereDate('end_date', '>=', today()))
-            ->count();
-        $hasLeaseHistory = $this->leases()->exists();
+        $leases = $this->relationLoaded('leases') ? $this->leases : $this->leases()->get();
+        $leaseOccupants = $leases->filter(fn (Lease $lease) => $lease->status === 'active'
+            && (!$lease->end_date || !$lease->end_date->lt(today())))->count();
+        $hasLeaseHistory = $leases->isNotEmpty();
 
         return $leaseOccupants + (int) (bool) $this->source_occupant_name
             + (int) ($this->registrant_id && !$hasLeaseHistory && !$this->source_occupant_name);
@@ -45,8 +46,41 @@ class Stall extends Model
 
     public function remainingCapacity(): int
     {
-        return max(0, $this->shared_capacity - $this->occupiedCapacity()
-            - $this->applications()->where('status', 'pending')->count());
+        return max(0, $this->shared_capacity - $this->occupiedCapacity() - $this->reservedApplicationCount());
+    }
+
+    public function reservedApplicationCount(): int
+    {
+        return $this->relationLoaded('applications')
+            ? $this->applications->whereIn('status', ['pending', 'under_review'])->count()
+            : $this->applications()->whereIn('status', ['pending', 'under_review'])->count();
+    }
+
+    public function availabilityStatus(): string
+    {
+        if ($this->status === 'inactive') {
+            return 'inactive';
+        }
+        if ($this->needs_verification) {
+            return 'verification';
+        }
+        if (!$this->hasActiveBuilding()) {
+            return 'inactive';
+        }
+        if ($this->remainingCapacity() > 0) {
+            return 'available';
+        }
+
+        return $this->reservedApplicationCount() > 0 ? 'pending' : 'occupied';
+    }
+
+    public static function availabilityStatistics(Collection $stalls): array
+    {
+        return [
+            'total' => $stalls->count(),
+            'available' => $stalls->filter(fn (self $stall) => $stall->canReceiveApplication())->count(),
+            'occupied' => $stalls->filter(fn (self $stall) => $stall->occupiedCapacity() > 0)->count(),
+        ];
     }
 
     public function getRateAttribute(): string
@@ -59,9 +93,12 @@ class Stall extends Model
     public function getOccupantNameAttribute(): ?string
     {
         if ($this->shared_capacity > 1) {
+            $occupantNames = $this->relationLoaded('occupants')
+                ? $this->occupants->filter(fn (Registrant $occupant) => !$occupant->pivot->end_date)->pluck('name')->all()
+                : $this->occupants()->wherePivotNull('end_date')->pluck('name')->all();
             $names = array_filter(array_merge(
                 [$this->source_occupant_name],
-                $this->occupants()->wherePivotNull('end_date')->pluck('name')->all(),
+                $occupantNames,
             ));
 
             return $names ? implode(', ', array_unique($names)) : null;
@@ -79,8 +116,15 @@ class Stall extends Model
     {
         return $this->status !== 'inactive'
             && !$this->needs_verification
-            && $this->building()->where('is_active', true)->exists()
+            && $this->hasActiveBuilding()
             && $this->remainingCapacity() > 0;
+    }
+
+    private function hasActiveBuilding(): bool
+    {
+        return $this->relationLoaded('building')
+            ? (bool) $this->building?->is_active
+            : $this->building()->where('is_active', true)->exists();
     }
 
     public function closeExpiredLeases(): void

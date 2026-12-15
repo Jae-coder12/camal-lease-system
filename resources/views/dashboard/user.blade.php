@@ -2,17 +2,15 @@
 @section('title','Applicant Dashboard')
 @section('content')
 <style>
-  .user-welcome{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.15rem;padding:1.2rem 1.35rem;border:1px solid #e1e9ed;border-radius:14px;background:linear-gradient(110deg,#fff 60%,#eef7f1)}
+  .user-welcome{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.15rem;padding:1.1rem 1.25rem;border:1px solid #e2e8f0;border-left:3px solid #27845b;border-radius:8px;background:#fff}
   .user-welcome h2{margin:0;color:#12324a;font-size:1.2rem;font-weight:750}
   .user-welcome p{margin:.35rem 0 0;color:#64748b;font-size:.88rem}
   .user-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem;margin-bottom:1.2rem}
-  .user-stat{display:flex;align-items:center;gap:.8rem;min-height:84px;padding:.9rem 1rem;border:1px solid #e5ebef;border-radius:13px;background:#fff;box-shadow:0 4px 16px rgba(18,50,74,.045);color:inherit;text-decoration:none}
-  .user-stat:hover{border-color:#b8d7c6;box-shadow:0 7px 20px rgba(18,50,74,.08)}
-  .user-stat-icon{display:grid;flex:0 0 38px;width:38px;height:38px;place-items:center;border-radius:11px;background:#e7f3ed;color:#198754;font-size:1.05rem}
-  .user-stat-icon.blue{background:#eaf2f8;color:#25658a}.user-stat-icon.amber{background:#fff4de;color:#9a6700}.user-stat-icon.red{background:#fdecec;color:#b42318}
-  .user-stat-value{display:block;color:#12324a;font-size:1.35rem;font-weight:780;line-height:1.1}
+  .user-stat{display:flex;align-items:center;min-height:78px;padding:.8rem 1rem;border:1px solid #e2e8f0;border-radius:8px;background:#fff;color:inherit;text-decoration:none}
+  .user-stat:hover{border-color:#9bbdac;background:#fbfdfb}
+  .user-stat-value{display:block;color:#153653;font-size:1.35rem;font-weight:700;line-height:1.1}
   .user-stat-label{display:block;margin-top:.25rem;color:#64748b;font-size:.75rem;line-height:1.2}
-  .user-panel{height:100%;border:1px solid #e4eaf0;border-radius:13px;background:#fff;box-shadow:0 5px 18px rgba(18,50,74,.045)}
+  .user-panel{height:100%;border:1px solid #e2e8f0;border-radius:8px;background:#fff}
   .user-panel-head{display:flex;align-items:center;justify-content:space-between;gap:.7rem;padding:.9rem 1rem;border-bottom:1px solid #edf1f4}
   .user-panel-head h3{margin:0;color:#12324a;font-size:.9rem;font-weight:750}
   .user-panel-body{padding:1rem}
@@ -34,7 +32,7 @@
   .user-step.done:not(:last-child):after{background:#198754}
   .user-profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem 1rem;color:#53687b;font-size:.82rem}.user-profile-grid .col-span-2{grid-column:1/-1}
   @media(max-width:1000px){.user-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  @media(max-width:600px){.user-welcome{align-items:flex-start;flex-direction:column;padding:1rem}.user-stats{gap:.55rem}.user-stat{min-height:76px;padding:.7rem}.user-stat-icon{flex-basis:34px;width:34px;height:34px}.user-stat-value{font-size:1.18rem}.user-profile-grid{grid-template-columns:1fr}}
+  @media(max-width:600px){.user-welcome{align-items:flex-start;flex-direction:column;padding:1rem}.user-stats{gap:.55rem}.user-stat{min-height:72px;padding:.7rem}.user-stat-value{font-size:1.18rem}.user-profile-grid{grid-template-columns:1fr}}
   @media(max-width:350px){.user-stats{grid-template-columns:1fr}}
 </style>
 
@@ -48,14 +46,14 @@
 </div>
 
 <section class="user-stats" aria-label="Your market account summary">
-  <a class="user-stat" href="{{ route('my.applications') }}"><span class="user-stat-icon blue"><i class="bi bi-inbox"></i></span><span><span class="user-stat-value">{{ $applicationCounts['total'] }}</span><span class="user-stat-label">My applications</span></span></a>
-  <a class="user-stat" href="{{ route('my.applications') }}"><span class="user-stat-icon amber"><i class="bi bi-hourglass-split"></i></span><span><span class="user-stat-value">{{ $applicationCounts['pending'] }}</span><span class="user-stat-label">Pending / under review</span></span></a>
-  <a class="user-stat" href="{{ route('my.applications') }}"><span class="user-stat-icon"><i class="bi bi-check-circle"></i></span><span><span class="user-stat-value">{{ $applicationCounts['approved'] }}</span><span class="user-stat-label">Approved applications</span></span></a>
-  <a class="user-stat" href="{{ route('my.applications') }}"><span class="user-stat-icon red"><i class="bi bi-x-circle"></i></span><span><span class="user-stat-value">{{ $applicationCounts['rejected'] }}</span><span class="user-stat-label">Rejected applications</span></span></a>
-  <a class="user-stat" href="{{ route('my.leases') }}"><span class="user-stat-icon"><i class="bi bi-shop"></i></span><span><span class="user-stat-value">{{ $stalls->count() }}</span><span class="user-stat-label">Current stall assignments</span></span></a>
-  <a class="user-stat" href="{{ route('my.leases') }}"><span class="user-stat-icon blue"><i class="bi bi-file-earmark-check"></i></span><span><span class="user-stat-value">{{ $stalls->count() }}</span><span class="user-stat-label">Active leases</span></span></a>
-  <a class="user-stat" href="{{ route('my.leases') }}"><span class="user-stat-icon amber"><i class="bi bi-clock-history"></i></span><span><span class="user-stat-value">{{ $paymentCounts['pending'] }}</span><span class="user-stat-label">Pending payments</span></span></a>
-  <a class="user-stat" href="{{ route('my.leases') }}"><span class="user-stat-icon"><i class="bi bi-receipt"></i></span><span><span class="user-stat-value">{{ $paymentCounts['completed'] }}</span><span class="user-stat-label">Completed payments</span></span></a>
+  <a class="user-stat" href="{{ route('my.applications') }}"><span><span class="user-stat-value">{{ $applicationCounts['total'] }}</span><span class="user-stat-label">My applications</span></span></a>
+  <a class="user-stat" href="{{ route('my.applications') }}"><span><span class="user-stat-value">{{ $applicationCounts['pending'] }}</span><span class="user-stat-label">Pending / under review</span></span></a>
+  <a class="user-stat" href="{{ route('my.applications') }}"><span><span class="user-stat-value">{{ $applicationCounts['approved'] }}</span><span class="user-stat-label">Approved applications</span></span></a>
+  <a class="user-stat" href="{{ route('my.applications') }}"><span><span class="user-stat-value">{{ $applicationCounts['rejected'] }}</span><span class="user-stat-label">Rejected applications</span></span></a>
+  <a class="user-stat" href="{{ route('my.leases') }}"><span><span class="user-stat-value">{{ $stalls->count() }}</span><span class="user-stat-label">Current stall assignments</span></span></a>
+  <a class="user-stat" href="{{ route('my.leases') }}"><span><span class="user-stat-value">{{ $stalls->count() }}</span><span class="user-stat-label">Active leases</span></span></a>
+  <a class="user-stat" href="{{ route('my.leases') }}"><span><span class="user-stat-value">{{ $paymentCounts['pending'] }}</span><span class="user-stat-label">Pending payments</span></span></a>
+  <a class="user-stat" href="{{ route('my.leases') }}"><span><span class="user-stat-value">{{ $paymentCounts['completed'] }}</span><span class="user-stat-label">Completed payments</span></span></a>
 </section>
 
 <section class="row g-3">
@@ -157,6 +155,14 @@
                 <div class="col-md-3"><label class="form-label" for="profile-birthdate">Date of birth</label><input id="profile-birthdate" type="date" name="birthdate" max="{{ today()->subYears(18)->toDateString() }}" class="form-control" value="{{ old('birthdate',$reg->birthdate?->format('Y-m-d')) }}" required></div>
                 <div class="col-md-3"><label class="form-label" for="profile-contact">Contact number</label><input id="profile-contact" name="contact_number" class="form-control" value="{{ old('contact_number',$reg->contact_number) }}" required></div>
                 <div class="col-12"><label class="form-label" for="profile-address">Residential address</label><input id="profile-address" name="address" class="form-control" value="{{ old('address',$reg->address) }}" required></div>
+              </div>
+              <hr class="my-4">
+              <h4 class="h6 fw-bold">Change password <span class="text-muted fw-normal">(optional)</span></h4>
+              <p class="small text-secondary">Changing your password signs out other devices. Enter your current password to confirm.</p>
+              <div class="row g-3">
+                <div class="col-md-4"><label class="form-label" for="profile-current-password">Current password</label><input id="profile-current-password" name="current_password" type="password" class="form-control" autocomplete="current-password"></div>
+                <div class="col-md-4"><label class="form-label" for="profile-new-password">New password</label><input id="profile-new-password" name="password" type="password" class="form-control" minlength="8" autocomplete="new-password"></div>
+                <div class="col-md-4"><label class="form-label" for="profile-password-confirmation">Confirm new password</label><input id="profile-password-confirmation" name="password_confirmation" type="password" class="form-control" minlength="8" autocomplete="new-password"></div>
               </div>
               <button class="btn btn-primary mt-3">Save profile</button><span class="small text-muted ms-2">Control number and approved assignments cannot be edited.</span>
             </form>

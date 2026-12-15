@@ -17,7 +17,8 @@ class ExampleTest extends TestCase
         $response = $this->get('/');
 
         $response->assertOk()
-            ->assertSee('backgroundlogo.jpg')
+            ->assertSee('landingbg.jpg')
+            ->assertSee('logocamal.jpg')
             ->assertSee('A Clearer Way to Find Your Place in the Market.')
             ->assertSee('Admin Login')
             ->assertSee('Total Buildings');
